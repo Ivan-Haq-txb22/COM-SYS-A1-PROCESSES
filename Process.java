@@ -17,14 +17,14 @@ public class Process
         this.service_time = service_time;
     }
 
-    public Process[] generate_process()
+    public static Process[] generate_process()
     {
         Process[] processes = {};
 
         return processes;
     }
 
-    public void FIFO(Process[] processes)
+    public static void FIFO(Process[] processes)
     {
 
     }
@@ -32,6 +32,7 @@ public class Process
     public static void main(String [] args)
     {
         Process[] processes = generate_process();
+        FIFO(processes);
     }
 }
 
