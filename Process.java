@@ -75,7 +75,7 @@ public class Process
 
         int arrivals = 0;
 
-        for (int i = 1; i <= count; i++)
+        for (int i = 0; i < count; i++)
         {
             double newArrive = rand.nextDouble();
             int betweenArrive = (int)Math.ceil(-Math.log(newArrive)/.002);
@@ -84,7 +84,7 @@ public class Process
             double newService = rand.nextDouble();
             int serviceTime = (int)Math.ceil(-1000.0 * Math.log(newService));
 
-            processes[i] = new Process(i, arrivals, serviceTime);
+            processes[i] = new Process(i + 1, arrivals, serviceTime);
 
         }
 
