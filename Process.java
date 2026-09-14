@@ -1,4 +1,6 @@
 import java.lang.Math;
+import java.util.LinkedList;
+import java.util.Queue;
 import java.util.Random;
 
 public class Process
@@ -62,21 +64,49 @@ public class Process
         this.end_time = end_time;
     }
 
-    public static Process[] generate_process()
+    public static Process[] generate_process(int count)
     {
-        Process[] processes = {};
+        Process[] processes = new Process[count];
+        Random rand = new Random();
+
+        int arrivals = 0;
+
+        for (int i = 0; i < count; i++)
+        {
+            double newArrive = rand.nextDouble();
+            int betweenArrive = (int)Math.ceil(-Math.log(newArrive)/.002);
+            arrivals += betweenArrive;
+
+            double newService = rand.nextDouble();
+            int serviceTime = (int)Math.ceil(-1000.0 * Math.log(newService));
+
+            processes[i] = new Process(i, arrivals, serviceTime);
+
+        }
 
         return processes;
     }
 
     public static void FIFO(Process[] processes)
     {
+        Queue<Process> readyQueue = new LinkedList<>();
 
+        int currentTime = 0;
+        int nextProcess = 0;
+
+        while (nextProcess < processes.length || !readyQueue.isEmpty())
+        {
+            while (nextProcess < processes.length && processes[nextProcess].getArrivalTime() <= currentTime)
+            {
+                
+            }
+        }
     }
 
     public static void main(String [] args)
     {
-        Process[] processes = generate_process();
+        int count = 3;
+        Process[] processes = generate_process(count);
         FIFO(processes);
     }
 }
