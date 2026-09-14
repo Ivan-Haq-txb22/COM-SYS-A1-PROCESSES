@@ -71,7 +71,7 @@ public class Process
 
         int arrivals = 0;
 
-        for (int i = 0; i < count; i++)
+        for (int i = 1; i <= count; i++)
         {
             double newArrive = rand.nextDouble();
             int betweenArrive = (int)Math.ceil(-Math.log(newArrive)/.002);
@@ -94,11 +94,56 @@ public class Process
         int currentTime = 0;
         int nextProcess = 0;
 
-        while (nextProcess < processes.length || !readyQueue.isEmpty())
+        Process currentProcess = null;
+        int remainingService = 0;
+
+        String CPU = "TDLE";
+        int cpuPid = -1;
+
+        while (nextProcess < processes.length || !readyQueue.isEmpty() || currentProcess != null)
         {
             while (nextProcess < processes.length && processes[nextProcess].getArrivalTime() <= currentTime)
             {
-                
+                Process toQueue = processes[nextProcess];
+                toQueue.setState("READY");
+                readyQueue.add(toQueue);
+
+                nextProcess++;
+            }
+
+            if (currentProcess == null)
+            {
+                if (!readyQueue.isEmpty())
+                {
+                    currentProcess = readyQueue.remove();
+                    currentProcess.setState("RUNNNING");
+                    currentProcess.setStartTime(currentTime);
+
+                    remainingService = currentProcess.getServiceTime();
+                    CPU = "BUSY";
+                    cpuPid = currentProcess.getPid();
+                }
+                else
+                {
+                    CPU = "IDLE";
+                    cpuPid = -1;
+
+                    currentTime++;
+                    continue;
+                }
+            }
+
+            remainingService--;
+            currentTime++;
+
+            if (remainingService == 0)
+            {
+                currentProcess.setEndTime(currentTime);
+                currentProcess.setState("TERMINATED");
+                currentProcess = null;
+
+                CPU = "IDLE";
+                cpuPid = -1;
             }
         }
     }
