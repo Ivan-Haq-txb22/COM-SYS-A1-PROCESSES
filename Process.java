@@ -91,9 +91,10 @@ public class Process
         return processes;
     }
 
-    public static void FIFO(Process[] processes)
+    public static ArrayList<CPURecord> FIFO(Process[] processes)
     {
         Queue<Process> readyQueue = new LinkedList<>();
+        ArrayList<CPURecord> CPUTrace = new ArrayList<>();
 
         int currentTime = 0;
         int nextProcess = 0;
@@ -101,55 +102,46 @@ public class Process
         Process currentProcess = null;
         int remainingService = 0;
 
-        String CPU = "TDLE";
-        int cpuPid = -1;
-
         while (nextProcess < processes.length || !readyQueue.isEmpty() || currentProcess != null)
         {
             while (nextProcess < processes.length && processes[nextProcess].getArrivalTime() <= currentTime)
             {
-                Process toQueue = processes[nextProcess];
-                toQueue.setState("READY");
-                readyQueue.add(toQueue);
+                Process ToQueue = processes[nextProcess];
+                ToQueue.setState("READY");
+                readyQueue.add(ToQueue);
 
                 nextProcess++;
             }
+        
 
             if (currentProcess == null)
             {
-                if (!readyQueue.isEmpty())
+                if (readyQueue.isEmpty())
                 {
-                    currentProcess = readyQueue.remove();
-                    currentProcess.setState("RUNNNING");
-                    currentProcess.setStartTime(currentTime);
-
-                    remainingService = currentProcess.getServiceTime();
-                    CPU = "BUSY";
-                    cpuPid = currentProcess.getPid();
-                }
-                else
-                {
-                    CPU = "IDLE";
-                    cpuPid = -1;
-
+                    CPUTrace.add(new CPURecord(currentTime, "IDLE",-1));
                     currentTime++;
                     continue;
                 }
+
+                currentProcess = readyQueue.remove();
+                currentProcess.setState("RUNNING");
+                currentProcess.setStartTime(currentTime);
+
+                remainingService = currentProcess.getServiceTime();
             }
+
+            CPUTrace.add(new CPURecord(currentTime, "BUSY", currentProcess.getPid()));
 
             remainingService--;
             currentTime++;
 
-            if (remainingService == 0)
-            {
+            if (remainingService == 0){
                 currentProcess.setEndTime(currentTime);
                 currentProcess.setState("TERMINATED");
                 currentProcess = null;
-
-                CPU = "IDLE";
-                cpuPid = -1;
             }
         }
+        return CPUTrace;
     }
 
 
