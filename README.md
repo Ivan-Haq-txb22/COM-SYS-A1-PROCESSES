@@ -157,7 +157,7 @@ This preserves the CPU's execution history independently from the process object
 
 ## Output Files
 
-`printResults(Process[] processes, ArrayList<CPURecord> cpuTrace)` writes three files.
+`printResults(Process[] processes, ArrayList<CPURecord> cpuTrace)` writes/creates three files.
 
 ### `processes.dat`
 
