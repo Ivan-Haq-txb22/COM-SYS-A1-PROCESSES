@@ -237,48 +237,12 @@ Number of Processes / Completion Time in Seconds
 
 For 1,000 processes, the implementation uses the total completion time in milliseconds and converts it to seconds.
 
-## Assignment Example
-
-The assignment example uses these processes:
-
-| PID | Arrival | Service |
-|---:|---:|---:|
-| 1 | 1 ms | 2 ms |
-| 2 | 2 ms | 7 ms |
-| 3 | 13 ms | 4 ms |
-
-The resulting CPU schedule is:
-
-```text
-[0, 1)   IDLE
-[1, 3)   BUSY - PID 1
-[3, 10)  BUSY - PID 2
-[10, 13) IDLE
-[13, 17) BUSY - PID 3
-```
-
-PID 2 arrives while PID 1 is running, so it waits in the FIFO ready queue. After PID 2 finishes, the CPU is idle until PID 3 arrives.
-
-## Imports
-
-The program uses only standard Java libraries:
-
-```java
-import java.lang.Math;
-import java.util.LinkedList;
-import java.util.Queue;
-import java.util.Random;
-import java.util.ArrayList;
-import java.io.FileWriter;
-import java.io.IOException;
-import java.io.PrintWriter;
-```
-
-No external libraries are required.
-
 ## Running the Program
 
+**The three `.dat` files are written to the program's current working directory.**
+
 Compile the single source file with:
+
 
 ```bash
 javac Process.java
@@ -290,42 +254,3 @@ Then run it with:
 java Process
 ```
 
-The three `.dat` files are written to the program's current working directory.
-
-## Overall Flow
-
-```text
-main()
-  |
-  v
-Generate 1,000 Processes
-  |
-  v
-Generate Exponential Arrival Times
-  |
-  v
-Generate Exponential Service Times
-  |
-  v
-Process[]
-  |
-  v
-FIFO Simulation
-  |
-  +--> Ready Queue
-  |
-  +--> CPU Execution
-  |
-  v
-ArrayList<CPURecord>
-  |
-  v
-Calculate Statistics
-  |
-  v
-Write processes.dat, times.dat, statistics.dat
-```
-
-## Summary
-
-This implementation combines the assignment's workload generation and CPU scheduling requirements into one Java file. It uses uniform random numbers with the Inverse Transform Method to generate exponential arrival and service times, stores processes in an array, schedules them with a FIFO ready queue, records CPU activity with `CPURecord` objects, and calculates the required scheduling statistics.
