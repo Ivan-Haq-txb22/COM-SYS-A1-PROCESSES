@@ -144,6 +144,115 @@ public class Process
         return CPUTrace;
     }
 
+    public static void printResults(Process[] processes, ArrayList<CPURecord> cpuTrace)
+    {
+
+        try (PrintWriter processFile = new PrintWriter(new FileWriter("processes.dat")))
+        {
+            processFile.println("process_id | arrival_time | requested_service_time");
+            for (Process p : processes)
+                {
+                    processFile.printf("%-10d | %-12d | %d%n", p.getPid(), p.getArrivalTime(), p.getServiceTime());
+                }
+        } 
+        catch (IOException e) 
+        {
+            System.out.println("Error writing to processes.dat");
+        }
+
+        try (PrintWriter timeFile = new PrintWriter(new FileWriter("times.dat")))
+        {
+            timeFile.println("Time (in ms) | CPU Status | PID");
+            if (!cpuTrace.isEmpty()) 
+            {
+                int rangeStart = cpuTrace.get(0).getTime();
+                String currentStatus = cpuTrace.get(0).getStatus();
+                int currentPid = cpuTrace.get(0).getPid();
+                
+                for (int i = 1; i < cpuTrace.size(); i++) 
+                {
+                    CPURecord record = cpuTrace.get(i);
+
+                    if (!record.getStatus().equals(currentStatus) || record.getPid() != currentPid) 
+                    {
+                   
+                        timeFile.printf("[%4d,%5d) | %-10s | ",rangeStart,record.getTime(),currentStatus);
+                        if (currentPid != -1) 
+                        {
+                            timeFile.println(currentPid);
+                        } 
+                        else
+                        {
+                            timeFile.println();
+                        }
+                        rangeStart = record.getTime();
+                        currentStatus = record.getStatus();
+                        currentPid = record.getPid();
+                    }
+                }   
+                int finalTime = cpuTrace.get(cpuTrace.size() - 1).getTime() + 1;
+                timeFile.printf("[%4d,%5d) | %-10s | ",rangeStart,finalTime,currentStatus);
+                if (currentPid != -1)
+                {
+                    timeFile.println(currentPid);
+                } 
+                else 
+                {
+                    timeFile.println();
+                }
+            }
+        } 
+        catch (IOException e)
+        {
+            System.out.println("Error writing to times.dat");
+        }
+
+        try (PrintWriter statisticsFile = new PrintWriter(new FileWriter("statistics.dat")))
+        {
+            int lastArrivalTime = processes[processes.length - 1].getArrivalTime();
+            int totalCompleteTime = processes[processes.length - 1].getEndTime();
+            long totalServiceTime = 0;
+            double totalTurnaroundTime = 0;
+            double totalWaitingTime = 0;
+            for (Process p : processes) 
+            {
+                totalServiceTime += p.getServiceTime();
+                totalTurnaroundTime += p.getEndTime() - p.getArrivalTime();
+                totalWaitingTime += p.getStartTime() - p.getArrivalTime();
+            }
+
+            double averageArrivalRate = 1000.0 / (lastArrivalTime / 1000.0);
+            double averageServiceTime = (totalServiceTime / 1000.0) / processes.length;
+            double averageTurnaroundTime = totalTurnaroundTime / processes.length;
+            double averageWaitingTime = totalWaitingTime / processes.length;
+            double cpuUtilization = (totalServiceTime / (double) totalCompleteTime) * 100.0;
+            double throughput = processes.length / (totalCompleteTime / 1000.0);
+
+            statisticsFile.println("**Generation Statistics**");
+            statisticsFile.println();
+            statisticsFile.println("Statistics                    | Results");
+            statisticsFile.println("------------------------------|-----------------");
+            statisticsFile.printf("Expected Average Arrival Rate | " + "2.0 processes per second%n");
+            statisticsFile.printf("Computed Average Arrival Rate | " + "%.2f processes per second%n", averageArrivalRate);
+            statisticsFile.printf("Expected Average Service Time | " + "1.0 second%n");
+            statisticsFile.printf("Computed Average Service Time | " + "%.2f seconds%n", averageServiceTime);
+            statisticsFile.println();
+            statisticsFile.println("**Simulation Statistics**");
+            statisticsFile.println();
+            statisticsFile.println("Statistics                    | Results");
+            statisticsFile.println("------------------------------|-----------------");
+            statisticsFile.printf("Total Complete Time           | " + "%dms%n", totalCompleteTime);
+            statisticsFile.printf("Average Turnaround Time       | " + "%.2fms%n", averageTurnaroundTime);
+            statisticsFile.printf("Average Waiting Time          | " + "%.2fms%n", averageWaitingTime);
+            statisticsFile.printf("Overall CPU utilization       | " + "%.2f%%%n", cpuUtilization);
+            statisticsFile.printf("Overall System Throughput     | " + "%.2f processes/sec%n", throughput);
+        } 
+        catch (IOException e) 
+        {
+            System.out.println("Error writing to statistics.dat");
+        }
+    }
+
 
     public static void main(String [] args)
     {
