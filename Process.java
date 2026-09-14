@@ -2,6 +2,10 @@ import java.lang.Math;
 import java.util.LinkedList;
 import java.util.Queue;
 import java.util.Random;
+import java.util.ArrayList;
+import java.io.FileWriter;
+import java.io.IOException;
+import java.io.PrintWriter;
 
 public class Process
 {
@@ -148,6 +152,7 @@ public class Process
         }
     }
 
+
     public static void main(String [] args)
     {
         int count = 3;
@@ -156,3 +161,30 @@ public class Process
     }
 }
 
+class CPURecord {
+    private int time;
+    private String status = "IDLE";
+    private int pid;
+
+    public CPURecord(int time, String status, int pid)
+    {
+        this.time = time;
+        this.status = status;
+        this.pid = pid;
+    }
+
+    public int getTime()
+    {
+        return time;
+    }
+
+    public String getStatus()
+    {
+        return status;
+    }
+
+    public int getPid()
+    {
+        return pid;
+    }
+}
