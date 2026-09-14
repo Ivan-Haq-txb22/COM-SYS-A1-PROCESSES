@@ -256,9 +256,10 @@ public class Process
 
     public static void main(String [] args)
     {
-        int count = 3;
+        int count = 1000;
         Process[] processes = generate_process(count);
-        FIFO(processes);
+        ArrayList<CPURecord> CPUTrace = FIFO(processes);
+        printResults(processes, CPUTrace);
     }
 }
 
